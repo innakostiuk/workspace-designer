@@ -10,18 +10,22 @@ export type WorkspaceState = {
   accessoryIds: string[];
 };
 
-type Action =
+export type WorkspaceAction =
   | { type: 'setDesk'; id: string }
   | { type: 'setChair'; id: string }
   | { type: 'toggleAccessory'; id: string };
 
-const initialState: WorkspaceState = {
+export const initialState: WorkspaceState = {
   deskId: desks[0].id,
   chairId: chairs[0].id,
   accessoryIds: ['monitor'],
 };
 
-function reducer(state: WorkspaceState, action: Action): WorkspaceState {
+// Exported so the state logic can be unit-tested as a plain function.
+export function workspaceReducer(
+  state: WorkspaceState,
+  action: WorkspaceAction,
+): WorkspaceState {
   switch (action.type) {
     case 'setDesk':
       return { ...state, deskId: action.id };
@@ -40,7 +44,7 @@ function reducer(state: WorkspaceState, action: Action): WorkspaceState {
 }
 
 export function useWorkspace() {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [state, dispatch] = useReducer(workspaceReducer, initialState);
 
   return {
     state,
