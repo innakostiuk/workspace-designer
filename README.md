@@ -58,7 +58,8 @@ setup, layout, summary, tests.
    has no flash.
 4. Shareable setups through the URL, and real-browser tests with
    Playwright for the dialog's focus behavior.
-5. Commiting the source images first, so that a bad edit on image could be undone.
+5. Improve the quality of item images in the main scene and thumbnails,
+   and remove leftover background pixels.
 
 ## Run it locally
 
