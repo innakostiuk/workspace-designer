@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Workspace Designer
 
-## Getting Started
+An interactive tool for designing a rented workspace: pick a desk, a
+chair and accessories, and watch the room update.
+Live demo: [VERCEL URL goest here later]
 
-First, run the development server:
+## What it does
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+You choose one of two desks and one of two chairs, and toggle a
+monitor, a desk lamp and a floor plant. The room preview changes with
+each choice, and the total monthly price updates live. "Rent Your
+Setup" opens a summary with the itemized list and the total.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How it works
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The preview is a stack of images. The room photo is the background,
+and every desk, chair and accessory is a transparent image of the same
+size, with the item already drawn in the right place. Each layer is
+positioned with `absolute inset-0`, so they all line up exactly and
+scale together on any screen size. I chose this over placing items at
+coordinates because the items came from different angles and looked
+like a collage when positioned separately. The trade-off is that if
+an item sits in the wrong spot, I have to fix the image instead of a
+number. The stack order lives in one list, and swapping a desk or
+chair cross-fades with Framer Motion.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The items, prices, tabs and cards all come from one data file, so
+adding an item means adding data, not new UI. Pricing is one function
+used by both the bottom bar and the summary, so the two can't
+disagree.
 
-## Learn More
+## Tech choices
 
-To learn more about Next.js, take a look at the following resources:
+- Next.js (App Router), TypeScript and Tailwind v4: the required stack.
+- Framer Motion: fades when items are added, removed or swapped.
+- Native `<dialog>` for the summary: the browser handles Escape,
+  keeps the page behind it locked and keeps focus inside, so there is
+  less custom code to get wrong.
+- Vitest and React Testing Library: tests for the pricing logic, the
+  selection reducer and the rent flow (the summary opens, shows the
+  same total as the bar, and closes with Escape).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How I built it
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+I used Claude Code for the code and Gemini for the room and item
+images. I decided the scope, made the images (generating them,
+removing the backgrounds and cleaning the edges), reviewed each step
+in the browser, and asked for fixes when things looked off, for
+example the shadows and the edge fringes. I worked in small tasks:
+setup, layout, summary, tests.
 
-## Deploy on Vercel
+## What I'd improve with more time
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Arrow-key navigation in the tabs, to follow the standard
+   accessible pattern.
+2. Respect "reduce motion" system settings for the fades.
+3. Preload every layer, so the first time an accessory is turned on
+   has no flash.
+4. Shareable setups through the URL, and real-browser tests with
+   Playwright for the dialog's focus behavior.
+5. Commiting the source images first, so that a bad edit on image could be undone.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Run it locally
+
+    yarn install
+    yarn dev
+    yarn test
