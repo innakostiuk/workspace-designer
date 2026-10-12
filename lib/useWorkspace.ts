@@ -18,7 +18,7 @@ type Action =
 const initialState: WorkspaceState = {
   deskId: desks[0].id,
   chairId: chairs[0].id,
-  accessoryIds: [],
+  accessoryIds: ['monitor'],
 };
 
 function reducer(state: WorkspaceState, action: Action): WorkspaceState {

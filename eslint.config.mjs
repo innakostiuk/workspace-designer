@@ -9,7 +9,9 @@ const eslintConfig = defineConfig([
   // Override default ignores of eslint-config-next.
   {
     rules: {
-      'no-unused-vars': 'warn',
+      // The base rule flags param names in TS function types; use the TS one.
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': 'warn',
       '@typescript-eslint/no-explicit-any': 'warn',
     },
   },

@@ -1,73 +1,112 @@
 // All prices are in USD per month.
+//
+// Every item image is a full-canvas transparent layer with the same size as
+// the background, with the item already drawn in place. Layers are simply
+// stacked on top of each other, so no positioning maths is needed.
 
-export type SlotName =
-  | 'monitorLeft'
-  | 'monitorRight'
-  | 'lamp'
-  | 'keyboard'
-  | 'plant';
-
-/** Position inside the preview, in % of the container. */
-export type Slot = {
-  left: number;
-  top: number;
-  width: number;
+export const SCENE = {
+  width: 1024,
+  height: 1024,
+  background: '/scene/background.webp',
 };
 
-export type Desk = {
+/** Crop for the card thumbnail: focus point in % of the canvas + zoom. */
+export type ThumbFocus = { x: number; y: number; zoom: number };
+
+export type Item = {
   id: string;
   name: string;
   price: number;
-  color: string;
+  image: string;
+  thumb?: ThumbFocus;
 };
 
-export type Chair = {
-  id: string;
-  name: string;
-  price: number;
-  color: string;
-};
+export type AccessoryId = 'monitor' | 'lamp' | 'plant';
 
-export type Accessory = {
-  id: string;
-  name: string;
-  price: number;
-  slot: SlotName;
-};
+export type Accessory = Item & { id: AccessoryId };
 
-export const desks: Desk[] = [
-  { id: 'oak', name: 'Oak Desk', price: 29, color: '#c8a27a' },
-  { id: 'walnut', name: 'Walnut Desk', price: 39, color: '#7a5236' },
-  { id: 'white', name: 'White Standing Desk', price: 49, color: '#e5e7eb' },
+export const desks: Item[] = [
+  {
+    id: 'desk-black',
+    name: 'Black Desk',
+    price: 29,
+    image: '/scene/desk-black.webp',
+    thumb: { x: 63, y: 71, zoom: 1.5 },
+  },
+  {
+    id: 'desk-brown',
+    name: 'Brown Desk',
+    price: 39,
+    image: '/scene/desk-brown.webp',
+    thumb: { x: 64, y: 71, zoom: 1.5 },
+  },
 ];
 
-export const chairs: Chair[] = [
-  { id: 'basic', name: 'Basic Chair', price: 15, color: '#6b7280' },
-  { id: 'ergo', name: 'Ergonomic Chair', price: 25, color: '#1f2937' },
-  { id: 'lounge', name: 'Lounge Chair', price: 20, color: '#2f6f5e' },
+export const chairs: Item[] = [
+  {
+    id: 'chair-back',
+    name: 'Black Chair',
+    price: 15,
+    image: '/scene/chair-back.webp',
+    thumb: { x: 37, y: 69, zoom: 1.6 },
+  },
+  {
+    id: 'chair-brown',
+    name: 'Brown Chair',
+    price: 25,
+    image: '/scene/chair-brown.webp',
+    thumb: { x: 32, y: 66, zoom: 1.45 },
+  },
 ];
 
 export const accessories: Accessory[] = [
-  { id: 'monitor-1', name: 'Monitor 27"', price: 12, slot: 'monitorLeft' },
-  { id: 'monitor-2', name: 'Second Monitor', price: 12, slot: 'monitorRight' },
-  { id: 'lamp', name: 'Desk Lamp', price: 4, slot: 'lamp' },
-  { id: 'keyboard', name: 'Keyboard', price: 5, slot: 'keyboard' },
-  { id: 'plant', name: 'Plant', price: 3, slot: 'plant' },
+  {
+    id: 'monitor',
+    name: 'Monitor',
+    price: 12,
+    image: '/scene/monitor.webp',
+    thumb: { x: 63, y: 44, zoom: 4.5 },
+  },
+  {
+    id: 'lamp',
+    name: 'Desk Lamp',
+    price: 4,
+    image: '/scene/desk-lamp.webp',
+    thumb: { x: 81, y: 43, zoom: 4 },
+  },
+  {
+    id: 'plant',
+    name: 'Floor Plant',
+    price: 3,
+    image: '/scene/plant.webp',
+    thumb: { x: 93, y: 72.5, zoom: 2.4 },
+  },
 ];
 
-// Scene layout in % of the 4:3 preview. All desks share this geometry, so
-// the slots below work for every desk. The desk top surface is at top: 55,
-// and desktop items are positioned so their bottom edge rests on it.
-export const scene = {
-  floorTop: 85,
-  desk: { left: 15, top: 55, width: 70 },
-  chair: { left: 38, top: 62, width: 24 },
-};
+/** Stacking order of the preview layers, bottom to top. */
+export const LAYER_ORDER = [
+  'background',
+  'desk',
+  'chair',
+  'monitor',
+  'lamp',
+  'plant',
+] as const;
 
-export const slots: Record<SlotName, Slot> = {
-  monitorLeft: { left: 24, top: 37, width: 22 },
-  monitorRight: { left: 50, top: 37, width: 22 },
-  lamp: { left: 74, top: 34, width: 8 },
-  keyboard: { left: 38, top: 51, width: 20 },
-  plant: { left: 87, top: 58, width: 10 },
-};
+export type LayerName = (typeof LAYER_ORDER)[number];
+
+export function getMonthlyTotal(state: {
+  deskId: string;
+  chairId: string;
+  accessoryIds: string[];
+}) {
+  const desk = desks.find((d) => d.id === state.deskId);
+  const chair = chairs.find((c) => c.id === state.chairId);
+  const extras = accessories.filter((a) => state.accessoryIds.includes(a.id));
+
+  return (
+    (desk?.price ?? 0) +
+    (chair?.price ?? 0) +
+    extras.reduce((sum, a) => sum + a.price, 0)
+  );
+}

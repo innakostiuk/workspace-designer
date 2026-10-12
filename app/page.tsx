@@ -1,92 +1,55 @@
 'use client';
 
-// TEMPORARY: debug page to verify the preview and state. Replaced by the
-// real configurator UI in a later task.
-
+import { ItemTabs } from '@/components/ItemTabs';
+import { RentBar } from '@/components/RentBar';
 import { WorkspacePreview } from '@/components/WorkspacePreview';
-import { accessories, chairs, desks } from '@/data/products';
-import { cn } from '@/lib/cn';
+import { getMonthlyTotal } from '@/data/products';
 import { useWorkspace } from '@/lib/useWorkspace';
-
-function OptionButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        'rounded-md border border-zinc-300 px-3 py-1.5 text-sm',
-        active && 'border-zinc-900 bg-zinc-900 text-white',
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 export default function Home() {
   const { state, setDesk, setChair, toggleAccessory } = useWorkspace();
 
+  // Placeholder: Task 3 opens the summary view here.
+  const onRent = () => {
+    console.log('Rent setup', state);
+  };
+
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
-      <WorkspacePreview state={state} />
+    <div className="flex min-h-full flex-1 flex-col">
+      <main
+        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8
+          md:gap-8"
+      >
+        <header className="text-center">
+          <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+            Design Your Workspace!
+          </h1>
+          <p className="mt-2 text-muted">Create Your Perfect Setup!</p>
+        </header>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Desk</h2>
-        <div className="flex flex-wrap gap-2">
-          {desks.map((d) => (
-            <OptionButton
-              key={d.id}
-              active={state.deskId === d.id}
-              onClick={() => setDesk(d.id)}
-            >
-              {d.name} · ${d.price}/mo
-            </OptionButton>
-          ))}
+        {/* Mobile: preview first, then the picker. Desktop: picker left. */}
+        <div
+          className="grid gap-6 md:grid-cols-[320px_1fr] md:items-start
+            md:gap-8"
+        >
+          <div className="md:order-2">
+            <WorkspacePreview state={state} />
+          </div>
+          <div className="md:order-1">
+            <ItemTabs
+              state={state}
+              setDesk={setDesk}
+              setChair={setChair}
+              toggleAccessory={toggleAccessory}
+            />
+          </div>
         </div>
-      </section>
+      </main>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Chair</h2>
-        <div className="flex flex-wrap gap-2">
-          {chairs.map((c) => (
-            <OptionButton
-              key={c.id}
-              active={state.chairId === c.id}
-              onClick={() => setChair(c.id)}
-            >
-              {c.name} · ${c.price}/mo
-            </OptionButton>
-          ))}
-        </div>
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Accessories</h2>
-        <div className="flex flex-wrap gap-2">
-          {accessories.map((a) => (
-            <OptionButton
-              key={a.id}
-              active={state.accessoryIds.includes(a.id)}
-              onClick={() => toggleAccessory(a.id)}
-            >
-              {a.name} · ${a.price}/mo
-            </OptionButton>
-          ))}
-        </div>
-      </section>
-
-      <pre className="rounded-md bg-zinc-100 p-3 text-xs">
-        {JSON.stringify(state, null, 2)}
-      </pre>
-    </main>
+      {/* Full-width bar: sticky on mobile, in normal flow on desktop. */}
+      <div className="sticky bottom-0 z-10 md:static">
+        <RentBar total={getMonthlyTotal(state)} onRent={onRent} />
+      </div>
+    </div>
   );
 }
