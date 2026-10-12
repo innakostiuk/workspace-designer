@@ -2,7 +2,7 @@
 
 An interactive tool for designing a rented workspace: pick a desk, a
 chair and accessories, and watch the room update.
-Live demo: [VERCEL URL goest here later]
+Live demo: (https://workspace-designer-rho.vercel.app/)
 
 ## What it does
 
