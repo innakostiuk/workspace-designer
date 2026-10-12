@@ -2,6 +2,7 @@ import Image from 'next/image';
 
 import type { Item } from '@/data/products';
 import { cn } from '@/lib/cn';
+import { formatPrice } from '@/lib/pricing';
 
 type Props = {
   item: Item;
@@ -52,7 +53,7 @@ export function ItemCard({ item, selected, onSelect }: Props) {
       </div>
       <div className="px-1 pb-1">
         <div className="text-sm font-medium">{item.name}</div>
-        <div className="text-xs text-muted">${item.price}/mo</div>
+        <div className="text-xs text-muted">{formatPrice(item.price)}/mo</div>
       </div>
     </button>
   );

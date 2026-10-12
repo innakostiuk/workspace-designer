@@ -9,6 +9,8 @@
   --line: #e4dacd;
   --accent: #b5643c;
   --accent-ink: #ffffff;
+  --preview-item-filter: brightness(0.97) contrast(0.97) saturate(0.95);
+  --preview-item-shadow: drop-shadow(12px 14px 16px rgba(40, 25, 10, 0.35));
 }
 
 @theme inline {

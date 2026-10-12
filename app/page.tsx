@@ -1,18 +1,19 @@
 'use client';
 
+import { AnimatePresence } from 'framer-motion';
+import { useState } from 'react';
+
 import { ItemTabs } from '@/components/ItemTabs';
 import { RentBar } from '@/components/RentBar';
+import { SummaryDialog } from '@/components/SummaryDialog';
 import { WorkspacePreview } from '@/components/WorkspacePreview';
-import { getMonthlyTotal } from '@/data/products';
+import { getSetupSummary } from '@/lib/pricing';
 import { useWorkspace } from '@/lib/useWorkspace';
 
 export default function Home() {
   const { state, setDesk, setChair, toggleAccessory } = useWorkspace();
-
-  // Placeholder: Task 3 opens the summary view here.
-  const onRent = () => {
-    console.log('Rent setup', state);
-  };
+  const { total, isComplete } = getSetupSummary(state);
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
@@ -48,8 +49,21 @@ export default function Home() {
 
       {/* Full-width bar: sticky on mobile, in normal flow on desktop. */}
       <div className="sticky bottom-0 z-10 md:static">
-        <RentBar total={getMonthlyTotal(state)} onRent={onRent} />
+        <RentBar
+          total={total}
+          disabled={!isComplete}
+          onRent={() => setIsSummaryOpen(true)}
+        />
       </div>
+
+      <AnimatePresence>
+        {isSummaryOpen && (
+          <SummaryDialog
+            state={state}
+            onClose={() => setIsSummaryOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
